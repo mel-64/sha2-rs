@@ -73,9 +73,13 @@ fn get_footer(block: Vec<u8>, len: u128) -> Vec<[u8; 64]> {
 #[inline(always)]
 fn process_block(block: &[u8; 64], state: &mut [u32; 8]) {
     let mut w = [0u32; 64];
-    for i in 0..16 {
-        w[i] = u32::from_be_bytes(block[(4 * i)..(4 * (i + 1))].try_into().unwrap());
-    }
+    block
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .take(16)
+        .enumerate()
+        .for_each(|(i, n)| w[i] = u32::from_be_bytes(*n));
 
     // Extend
     for i in 16..64 {
