@@ -10,6 +10,7 @@ rust-version = "1.85.1"
 
 [dev-dependencies]
 getrandom = "0.4.3"
+hex = "0.4.3"
 tempfile = "3"
 
 [profile.dev]
