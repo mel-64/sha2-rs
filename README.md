@@ -1,4 +1,4 @@
-# md5-rs
+# sha2-rs
 
 This is an educational project written by me while learning rust. It will continuously improved on while I improve.
 
