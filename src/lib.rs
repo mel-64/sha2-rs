@@ -88,32 +88,21 @@ fn process_block(block: &[u8; 64], state: &mut [u32; 8]) {
         w[i] = w[i - 16] + s0 + w[i - 7] + s1;
     }
 
-    let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h]: [u32; 8] = *state;
+    let mut h = *state;
 
     // Compression loop
     for i in 0..64 {
-        let s1: u32 = (e.rotate_right(6)) ^ (e.rotate_right(11)) ^ (e.rotate_right(25));
-        let ch: u32 = (e & f) ^ ((!e) & g);
-        let temp1: u32 = h + s1 + ch + K[i] + w[i];
-        let s0: u32 = (a.rotate_right(2)) ^ (a.rotate_right(13)) ^ (a.rotate_right(22));
-        let maj: u32 = (a & b) ^ (a & c) ^ (b & c);
+        let s1: u32 = (h[4].rotate_right(6)) ^ (h[4].rotate_right(11)) ^ (h[4].rotate_right(25));
+        let ch: u32 = (h[4] & h[5]) ^ ((!h[4]) & h[6]);
+        let temp1: u32 = h[7] + s1 + ch + K[i] + w[i];
+        let s0: u32 = (h[0].rotate_right(2)) ^ (h[0].rotate_right(13)) ^ (h[0].rotate_right(22));
+        let maj: u32 = (h[0] & h[1]) ^ (h[0] & h[2]) ^ (h[1] & h[2]);
         let temp2: u32 = s0 + maj;
-        h = g;
-        g = f;
-        f = e;
-        e = d + temp1;
-        d = c;
-        c = b;
-        b = a;
-        a = temp1 + temp2;
+        h.rotate_right(1);
+        h[4] += temp1;
+        h[0] = temp1 + temp2;
     }
-
-    state[0] += a;
-    state[1] += b;
-    state[2] += c;
-    state[3] += d;
-    state[4] += e;
-    state[5] += f;
-    state[6] += g;
-    state[7] += h;
+    for i in 0..8 {
+        state[i] += h[i]
+    }
 }
