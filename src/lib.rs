@@ -1,3 +1,4 @@
+#![feature(slice_shift)]
 use std::fs::File;
 use std::io::{self, BufReader, Error, ErrorKind, Read, Write};
 use std::process::exit;
@@ -98,9 +99,9 @@ fn process_block(block: &[u8; 64], state: &mut [u32; 8]) {
         let s0: u32 = (h[0].rotate_right(2)) ^ (h[0].rotate_right(13)) ^ (h[0].rotate_right(22));
         let maj: u32 = (h[0] & h[1]) ^ (h[0] & h[2]) ^ (h[1] & h[2]);
         let temp2: u32 = s0 + maj;
-        h.rotate_right(1);
+
+        h.shift_right([temp1 + temp2]);
         h[4] += temp1;
-        h[0] = temp1 + temp2;
     }
     for i in 0..8 {
         state[i] += h[i]
