@@ -1,4 +1,5 @@
 use gungraun::prelude::*;
+use gungraun::{Callgrind, FlamegraphConfig};
 use sha2_rs::get_sha256_hash;
 use std::hint::black_box;
 use std::io::{BufReader, Write};
@@ -50,4 +51,8 @@ impl FileSize {
 
 library_benchmark_group!(name = rand_benches_group, benchmarks = rand_benches);
 
-main!(library_benchmark_groups = rand_benches_group);
+main!(
+    config = LibraryBenchmarkConfig::default()
+        .tool(Callgrind::default().flamegraph(FlamegraphConfig::default())),
+    library_benchmark_groups = rand_benches_group
+);
